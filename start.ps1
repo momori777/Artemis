@@ -188,13 +188,20 @@ if (Test-Online $llamaPort "llama-server") {
         $llamaCtk     = _GetCfg 'ctk' "q8_0"
         $llamaCtv     = _GetCfg 'ctv' "q8_0"
         $llamaCacheRam = _GetCfg 'cache_ram' 3000
+        $llamaBackend = Get-YamlValue $configRaw 'llama_backend'
+        if (-not $llamaBackend) { $llamaBackend = 'cuda' }
 
         $llamaArgs = @(
             '-m', $llamaModel,
-            '-c', $llamaCtx,
-            '--flash-attn', 'on',
-            '-ctk', $llamaCtk,
-            '-ctv', $llamaCtv,
+            '-c', $llamaCtx
+        )
+        if ($llamaBackend -eq 'vulkan') {
+            # Vulkan: no CUDA-only flags; -ngl 99 offloads everything
+            $llamaArgs += '-ngl', '99'
+        } else {
+            $llamaArgs += '--flash-attn', 'on', '-ctk', $llamaCtk, '-ctv', $llamaCtv
+        }
+        $llamaArgs += @(
             '--no-mmap',
             '--batch-size', $llamaBatch,
             '--ubatch-size', $llamaUbatch,

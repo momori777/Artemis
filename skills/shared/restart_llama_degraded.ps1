@@ -173,13 +173,18 @@ if (-not $baseArgs) {
   $llamaCacheRam = & { $m = [regex]::Match($configRaw, "(?m)^llama:\s*$"); if ($m.Success) { $s = $configRaw.Substring($m.Index + $m.Length); $e = [regex]::Match($s, "(?m)^[a-z][a-z_]+:"); $sec = if ($e.Success) { $s.Substring(0, $e.Index) } else { $s }; $vm = [regex]::Match($sec, "(?m)^\s*cache_ram\s*:\s*(\d+)"); if ($vm.Success) { $vm.Groups[1].Value } else { '3000' } } else { '3000' } }
   $specDraftNMax = & { $m = [regex]::Match($configRaw, "(?m)^llama:\s*$"); if ($m.Success) { $s = $configRaw.Substring($m.Index + $m.Length); $e = [regex]::Match($s, "(?m)^[a-z][a-z_]+:"); $sec = if ($e.Success) { $s.Substring(0, $e.Index) } else { $s }; $vm = [regex]::Match($sec, "(?m)^\s*spec_draft_n_max\s*:\s*(\d+)"); if ($vm.Success) { $vm.Groups[1].Value } else { '1' } } else { '1' } }
 
+  $llamaBackend = & { $m = [regex]::Match($configRaw, "(?m)^llama_backend\s*:\s*`"?(\w+)`"?\s*$"); if ($m.Success) { $m.Groups[1].Value } else { 'cuda' } }
   $baseArgs = @(
     $exe,
     '-m', $model,
-    '-c', $llamaCtx,
-    '--flash-attn', 'on',
-    '-ctk', $llamaCtk,
-    '-ctv', $llamaCtv,
+    '-c', $llamaCtx
+  )
+  if ($llamaBackend -eq 'vulkan') {
+    $baseArgs += '-ngl', '99'
+  } else {
+    $baseArgs += '--flash-attn', 'on', '-ctk', $llamaCtk, '-ctv', $llamaCtv
+  }
+  $baseArgs += @(
     '--batch-size', '0',  # placeholder, will be overwritten
     '--ubatch-size', '0', # placeholder
     '--threads', '24',

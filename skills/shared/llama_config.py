@@ -158,6 +158,8 @@ def resolve_llama_params(cfg, model_path=None):
         "exe_path": cfg.get("llama_exe", ""),
         "chat_template": _tpl,
         "port": int(cfg.get("llama_port", 8080)),
+        # 推理后端: cuda（默认） / vulkan（AMD/Intel 的 Vulkan 构建）
+        "backend": str(cfg.get("llama_backend") or os.environ.get("LLAMA_BACKEND") or "cuda").lower(),
         "log_dir": cfg.get("llama_log_dir", ""),
         "restart_script": cfg.get("restart_script", ""),
         # API 密钥（可扩展：生产环境从环境变量或密钥管理器注入）
@@ -199,14 +201,22 @@ def build_llama_args(params):
     从 resolve_llama_params() 返回的 dict 构建命令行参数列表。
     返回完整 args 列表（适合 subprocess.Popen / Start-Process）。
     """
+    backend = str(params.get("backend") or "cuda").lower()
     args = [
         params["exe_path"],
         "-m", params["model_path"],
         "-c", str(params["context"]),
-        "--flash-attn", "on",
-        "-ctk", params["ctk"],
-        "-ctv", params["ctv"],
     ]
+    if backend == "vulkan":
+        # Vulkan 后端不支持 CUDA 专属的 --flash-attn / -ctk / -ctv；
+        # 全部层 offload 用 -ngl 99（Vulkan 统一内存，由驱动分页）。
+        args += ["-ngl", "99"]
+    else:
+        args += [
+            "--flash-attn", "on",
+            "-ctk", params["ctk"],
+            "-ctv", params["ctv"],
+        ]
     # --load-mode none 优先；未指定时退回 --no-mmap（两者都让 llama.cpp 自管内存）
     _lm = (params.get("load_mode") or "").strip()
     if _lm and _lm.lower() != "mmap":

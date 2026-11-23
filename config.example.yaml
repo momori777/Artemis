@@ -118,6 +118,8 @@ llama_api_key: "123456"
 # llama-server port / llama-server 端口
 # 2026-10: llama.cpp 移至 9931；8080 现在是 Strata 引擎端口（仅服务 Qwen3.8-Flash-Next）
 llama_port: 9931
+# 推理后端: cuda（默认）/ vulkan（AMD/Intel；需 Vulkan 版 llama.cpp，见 AMD_GPU/README）
+llama_backend: cuda
 # Log dir for llama-server restarts / llama-server 重启日志目录
 llama_log_dir: "llama-server/restart-logs"
 # Script used to restart llama in degraded mode / 降级重启脚本

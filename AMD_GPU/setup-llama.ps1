@@ -13,7 +13,7 @@
 param(
     [string]$ModelPath = "",
     [int]$ContextSize = 150000,
-    [int]$Port = 8080,
+    [int]$Port = 9931,
     [switch]$BuildLlama,
     [switch]$DryRun,
     [switch]$SkipPrompt
@@ -124,6 +124,9 @@ Write-Host "[2/5] Detecting model..." -ForegroundColor Yellow
 
 if (-not $ModelPath) {
     $defaults = @(
+        ".\llm\Inkling-2-Mini-26B-Heretic-Uncensored-Turbo-Brilliance-50X-V2-AGI-NEO-Q4_K_M.gguf",
+        ".\models\Inkling-2-Mini-26B-Heretic-Uncensored-Turbo-Brilliance-50X-V2-AGI-NEO-Q4_K_M.gguf",
+        "Inkling-2-Mini-26B-Heretic-Uncensored-Turbo-Brilliance-50X-V2-AGI-NEO-Q4_K_M.gguf",
         ".\llm\Hermes3.6-35B-A3B-Uncensored-Genesis-Final-MTP-APEX.gguf",
         ".\models\Hermes3.6-35B-A3B-Uncensored-Genesis-Final-MTP-APEX.gguf",
         "Hermes3.6-35B-A3B-Uncensored-Genesis-Final-MTP-APEX.gguf",
@@ -339,16 +342,16 @@ Write-Host "Waiting for server to start..." -ForegroundColor Yellow
 
 for (`$i = 1; `$i -le 30; `$i++) {
     try {
-        `$r = Invoke-WebRequest -Uri "http://127.0.0.1:8080/health" -UseBasicParsing -TimeoutSec 2
+        `$r = Invoke-WebRequest -Uri "http://127.0.0.1:9931/health" -UseBasicParsing -TimeoutSec 2
         if (`$r.StatusCode -eq 200) {
             Write-Host "Server ready!" -ForegroundColor Green
-            Write-Host "Endpoint: http://127.0.0.1:8080" -ForegroundColor Green
+            Write-Host "Endpoint: http://127.0.0.1:9931" -ForegroundColor Green
             break
         }
     } catch {
         Start-Sleep -Seconds 1
         if (`$i -eq 30) {
-            Write-Host "Timeout — server may still be loading. Check http://127.0.0.1:8080/health" -ForegroundColor Yellow
+            Write-Host "Timeout — server may still be loading. Check http://127.0.0.1:9931/health" -ForegroundColor Yellow
         }
     }
 }
@@ -382,7 +385,7 @@ if (-not `$proc) {
 }
 
 try {
-    `$r = Invoke-WebRequest -Uri "http://127.0.0.1:8080/health" -UseBasicParsing -TimeoutSec 5
+    `$r = Invoke-WebRequest -Uri "http://127.0.0.1:9931/health" -UseBasicParsing -TimeoutSec 5
     if (`$r.StatusCode -eq 200) {
         log "healthy (PID=`$(`$proc.Id))"
         exit 0
