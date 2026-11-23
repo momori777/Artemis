@@ -1,22 +1,30 @@
 """Upload Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S split GGUF to HF (TAOTAO777/ai-girlfriend-natsume).
 
-Token is read from a local file at runtime; never printed.
+Token source (first match wins, never printed):
+  1. positional arg: the path to a file containing the token
+  2. HF_TOKEN_FILE env var: same, a file path
+  3. HF_TOKEN env var: the token itself
 Usage: python upload_flash_next_gsq.py [token_file]
 """
 import sys, os, time
 from huggingface_hub import HfApi
 
 REPO = "TAOTAO777/ai-girlfriend-natsume"
-SRC_DIR = r"C:\model2"
+SRC_DIR = os.environ.get("FLASH_NEXT_SRC", r"C:\model2")
 FILES = [
     "Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
     "Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
 ]
 
 def main():
-    token_file = sys.argv[1] if len(sys.argv) > 1 else r"C:\Users\momori\Desktop\ques.txt"
-    with open(token_file, "r", encoding="utf-8") as f:
-        token = f.read().strip()
+    token_file = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("HF_TOKEN_FILE", "")
+    if token_file:
+        with open(token_file, "r", encoding="utf-8") as f:
+            token = f.read().strip()
+    else:
+        token = os.environ.get("HF_TOKEN", "").strip()
+    if not token:
+        sys.exit("no HF token: pass a token file, set HF_TOKEN_FILE, or set HF_TOKEN")
     api = HfApi(token=token)
     me = api.whoami()
     print("authenticated as:", me.get("name"), flush=True)
