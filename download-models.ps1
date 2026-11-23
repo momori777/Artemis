@@ -88,13 +88,13 @@ foreach ($d in $Dirs) {
 Write-Host ""
 Write-Host "Download directory: $BaseDir" -ForegroundColor Cyan
 Write-Host "Target: $HFRepo" -ForegroundColor Cyan
-Write-Host "Total: ~72 GB (LLM x3 + ComfyUI x6 [WAI + qwen-image/anima 套件] + SoVITS + Live2D) — may take 30-90 min" -ForegroundColor Cyan
+Write-Host "Total: ~64 GB (LLM x3 + ComfyUI x6 [WAI + qwen-image/anima 套件] + SoVITS + Live2D) — may take 30-90 min" -ForegroundColor Cyan
 Write-Host ""
 
 # 模型文件清单 (repo_path, download_dir, local_path, description)
 # LLM 两个模型为本地文件; 若缺失会尝试从 HF llm/ 目录补下载并移动到目标路径
 $Models = @(
-    @{RepoPath="llm/Hermes3.6-35B-A3B-Uncensored-Genesis-Final-MTP-APEX.gguf"; DownloadDir="$LlmDir"; LocalPath="$LlmDir\Hermes3.6-35B-A3B-Uncensored-Genesis-Final-MTP-APEX.gguf"; Desc="LLM GGUF — Hermes3.6-35B-A3B Genesis Final MTP APEX (~24.9 GB, 主模型)"},
+    @{RepoPath="llm/Inkling-2-Mini-26B-Heretic-Uncensored-Turbo-Brilliance-50X-V2-AGI-NEO-Q4_K_M.gguf"; DownloadDir="$LlmDir"; LocalPath="$LlmDir\Inkling-2-Mini-26B-Heretic-Uncensored-Turbo-Brilliance-50X-V2-AGI-NEO-Q4_K_M.gguf"; Desc="LLM GGUF — Inkling-2-Mini-26B Heretic Q4_K_M (~16.3 GB, 主模型, 6G显存+16G内存)"},
     @{RepoPath="llm/Qwen3.8-27B-Ultimate-Heretic-Uncn-Turbo-Brilli-50x-AGI-NEO-MTP-Q4_K_M.gguf"; DownloadDir="$LlmDir"; LocalPath="$LlmDir\Qwen3.8-27B-Ultimate-Heretic-Uncn-Turbo-Brilli-50x-AGI-NEO-MTP-Q4_K_M.gguf"; Desc="LLM GGUF — Qwen3.8-27B Ultimate Heretic MTP Q4_K_M (~15.7 GB, 工具模型, 24G显存级)"},
     # DeepSeek-V4-Pro-Qwen3.5-9B heretic Q4_K_M: 自有仓库 llm/ 镜像 (与其它两个模型同目录); 8G 显存可全量装载
     # 取代原 Ternary-Bonsai-2-27B PTQ1_0 镜像 (已从 llm/ 移除); 上游: Jackrong → xtools-at heretic uncensored (Apache-2.0) → mradermacher Q4_K_M

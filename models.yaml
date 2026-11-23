@@ -18,20 +18,22 @@
 
 models:
   # =========================================================================
-  # 当前活跃 — Hermes3.6-35B Genesis Final APEX（6G 显存起 + 32G 内存，--cpu-moe）
+  # 当前活跃 — Inkling-2-Mini-26B Heretic（6G 显存 + 16G 内存即可跑）
   # =========================================================================
-  - name: Hermes3.6-35B-A3B-Uncensored-Genesis-Final-MTP-APEX
-    type: GGUF (MTP, ~24.9 GB)
-    local_path: "${MODEL_DIR:-models}/Hermes3.6-35B-A3B-Uncensored-Genesis-Final-MTP-APEX.gguf"
+  - name: Inkling-2-Mini-26B-Heretic-Uncensored-Turbo-Brilliance-50X-V2-AGI-NEO-Q4_K_M
+    type: GGUF (Q4_K_M, MoE 26B, 128 选 8 experts, ~16.3 GB)
+    local_path: "${MODEL_DIR:-models}/Inkling-2-Mini-26B-Heretic-Uncensored-Turbo-Brilliance-50X-V2-AGI-NEO-Q4_K_M.gguf"
     repo: TAOTAO777/ai-girlfriend-natsume
-    repo_path: llm/Hermes3.6-35B-A3B-Uncensored-Genesis-Final-MTP-APEX.gguf
+    repo_path: llm/Inkling-2-Mini-26B-Heretic-Uncensored-Turbo-Brilliance-50X-V2-AGI-NEO-Q4_K_M.gguf
     download: |
-      huggingface-cli download TAOTAO777/ai-girlfriend-natsume llm/Hermes3.6-35B-A3B-Uncensored-Genesis-Final-MTP-APEX.gguf --local-dir ${MODEL_DIR:-models}
-    upstream: https://huggingface.co/LuffyTheFox/Qwen3.6-35B-A3B-Uncensored-Genesis-Hermes-Final-GGUF/tree/main
+      huggingface-cli download TAOTAO777/ai-girlfriend-natsume llm/Inkling-2-Mini-26B-Heretic-Uncensored-Turbo-Brilliance-50X-V2-AGI-NEO-Q4_K_M.gguf --local-dir ${MODEL_DIR:-models}
+    upstream: https://huggingface.co/thinkingmachines/Inkling-2-Mini
     note: |
-      当前活跃主模型（带 MTP），已上传至 HF 仓库 llm/ 目录。
-      原出处: LuffyTheFox/Qwen3.6-35B-A3B-Uncensored-Genesis-Hermes-Final-GGUF
-      （注: Q4_K_M 版需 16G 显存；本仓库镜像的 **Final MTP APEX**（24.9 GB）走 --cpu-moe，**显存 6G 即可，但内存 ≥ 32G**——专家权重全部常驻系统内存；旧 V13 / APEX Compact 已被 Final 取代）
+      当前活跃主模型，已上传至 HF 仓库 llm/ 目录（替换原 Hermes3.6-35B / Qwen3.6-35B）。
+      基座 thinkingmachines/Inkling-2-Mini（Apache-2.0）→ heretic 无审查微调 → Q4_K_M。
+      MoE 26B（128 选 8），1M 上下文；**6 GB 显存 + 16 GB 内存即可跑**（权重 16.3 GB，显存+内存分担 + mmap）。
+      引擎: 需要带 Inkling2 支持的 llama.cpp（inkling2_loop，build b12521+；本仓库 llama-server/ 若为旧 build 需替换）。
+      chat template: Inkling 自带模板，不要套用根目录的 Qwen chat_template.jinja。
       调参: LLAMA_TUNING.md
 
   # =========================================================================
@@ -67,7 +69,7 @@ models:
       本仓库 llm/ 亦有镜像: llm/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-IQ3_S-00001-of-00002.gguf + -00002-of-00002.gguf
     note: |
       ⚠️ 仅此模型后端从 llama.cpp 换为 Strata (https://github.com/Niko1221/Strata)；
-      其余模型（Hermes 35B / Qwen3.8-27B / DeepSeek-V4 9B）仍走 llama.cpp（已移至端口 9931）。
+      其余模型（Inkling 26B / Qwen3.8-27B / DeepSeek-V4 9B）仍走 llama.cpp（已移至端口 9931）。
       服务端点: http://127.0.0.1:8080/v1（OpenAI 兼容），模型 id qwen3.8-flash-next-iq3_s，
       131072 ctx，KV int8，MTP 投机解码。健康检查: http://127.0.0.1:8080/health
       硬件下限：**显存 8G 起步**（实测数据来自 24G 卡），**内存 ≥ 64G**——两分卷共 83.8 GB，

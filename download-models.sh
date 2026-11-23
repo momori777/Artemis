@@ -2,7 +2,7 @@
 # download-models.sh
 # AI Girlfriend 四季夏目 — One-click model download script (Linux / macOS)
 #
-# Downloads the same model set as download-models.ps1 (~72 GB):
+# Downloads the same model set as download-models.ps1 (~64 GB):
 #   LLM x3 + ComfyUI x6 (WAI + qwen-image/anima suite) + SoVITS x2 + Live2D archive
 # Requires: huggingface-cli (pip install huggingface_hub)
 #
@@ -118,14 +118,14 @@ echo ""
 echo "Download directory: $BASE_DIR"
 echo "LLM directory:      $LLM_DIR"
 echo "Target: $HF_REPO"
-echo "Total: ~72 GB (LLM x3 + ComfyUI x6 [WAI + qwen-image/anima 套件] + SoVITS + Live2D) — may take 30-90 min"
+echo "Total: ~64 GB (LLM x3 + ComfyUI x6 [WAI + qwen-image/anima 套件] + SoVITS + Live2D) — may take 30-90 min"
 echo ""
 
 # ---- model list: repo|repo_path|local_path|description ---------------------
 # 与 download-models.ps1 保持一致（同样 11 个文件 + Live2D 归档）。
 # ComfyUI 除 WAI (SDXL/Illustrious) 外均为 qwen-image/anima 架构，共用 qwen_image_vae。
 MODELS=(
-    "llm/Hermes3.6-35B-A3B-Uncensored-Genesis-Final-MTP-APEX.gguf|$LLM_DIR/Hermes3.6-35B-A3B-Uncensored-Genesis-Final-MTP-APEX.gguf|LLM GGUF — Hermes3.6-35B-A3B Genesis Final MTP APEX (~24.9 GB, 主模型)"
+    "llm/Inkling-2-Mini-26B-Heretic-Uncensored-Turbo-Brilliance-50X-V2-AGI-NEO-Q4_K_M.gguf|$LLM_DIR/Inkling-2-Mini-26B-Heretic-Uncensored-Turbo-Brilliance-50X-V2-AGI-NEO-Q4_K_M.gguf|LLM GGUF — Inkling-2-Mini-26B Heretic Q4_K_M (~16.3 GB, 主模型, 6G显存+16G内存)"
     "llm/Qwen3.8-27B-Ultimate-Heretic-Uncn-Turbo-Brilli-50x-AGI-NEO-MTP-Q4_K_M.gguf|$LLM_DIR/Qwen3.8-27B-Ultimate-Heretic-Uncn-Turbo-Brilli-50x-AGI-NEO-MTP-Q4_K_M.gguf|LLM GGUF — Qwen3.8-27B Ultimate Heretic MTP Q4_K_M (~15.7 GB, 工具模型, 24G显存级)"
     "llm/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic-Q4_K_M.gguf|$LLM_DIR/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic-Q4_K_M.gguf|LLM GGUF — DeepSeek-V4-Pro-Qwen3.5-9B heretic Q4_K_M (~6.1 GB, 8G显存可全装)"
     "comfyui/checkpoints/WAI-Nsfw-Illustrious-17.safetensors|$BASE_DIR/comfyui/checkpoints/WAI-Nsfw-Illustrious-17.safetensors|ComfyUI Checkpoint — WAI SDXL/Illustrious (6.46 GB)"

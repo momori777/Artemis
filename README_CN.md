@@ -154,7 +154,7 @@
 当前四项核心能力（LLM + TTS + ComfyUI + Live2D）彼此**割裂**——LLM 不知道 Live2D 在做什么，ComfyUI 感知不到对话情绪。Cosmos 补齐**物理常识层**：
 
 ```
-Qwen3.6-35B (Language Mind) ←→ Cosmos 3 Nano / Qwen-Drive-1.0 (Physical Mind)
+Inkling-2-Mini-26B (Language Mind) ←→ Cosmos 3 Nano / Qwen-Drive-1.0 (Physical Mind)
    Language + Emotion             Spatial + Scene Generation
 ```
 
@@ -162,7 +162,7 @@ Qwen3.6-35B (Language Mind) ←→ Cosmos 3 Nano / Qwen-Drive-1.0 (Physical Mind
 
 | 组件 | 模型 | 参数量 | 显存 | 内存 |
 |-----------|-------|--------|------|------|
-| 🧠 语言心智 | Qwen3.6-35B-A3B (MoE) | 35B 总 / 3B 激活 | ~6–8 GB | 32 GB（专家常驻） |
+| 🧠 语言心智 | Inkling-2-Mini-26B (MoE) | 26B 总 / 128 选 8 专家 | ~6 GB | 16 GB |
 | 🌍 物理心智 | Cosmos 3 Nano FP8 | 15.75B | ~16 GB | 16 GB |
 
 ### 硬件路线图
@@ -244,7 +244,7 @@ Qwen3.6-35B (Language Mind) ←→ Cosmos 3 Nano / Qwen-Drive-1.0 (Physical Mind
 
 | 模型 | 用途 | 大小 | 上下文 |
 |-|-|-|-|
-| **LuffyTheFox Qwen3.6-35B-A3B Genesis Hermes Final MTP APEX** (GGUF) | 聊天 LLM（主力 MoE——**6 GB 显存 + 32 GB 内存**，`--cpu-moe`） | 24.9 GB | 120K |
+| **Inkling-2-Mini-26B Heretic 无审查 Turbo Brilliance 50X V2 AGI NEO**（Q4_K_M GGUF） | 聊天 LLM（主力 MoE——**6 GB 显存 + 16 GB 内存**） | 16.3 GB | **1M** |
 | **Qwen3.8-27B Ultimate Heretic Uncn Turbo Brilli 50x AGI NEO MTP**（Q4_K_M GGUF） | 聊天 LLM（稠密，工具型——**24 GB 显存 + 32 GB 内存**） | ~15.7 GB | 130K |
 | **Qwen3.6-27B-Fable-MTP** (Q4_K_S GGUF) | 聊天 LLM（稠密，旧版） | 13.5 GB | 150K |
 | **DeepSeek-V4-Pro-Qwen3.5-9B heretic**（Q4_K_M GGUF，无删减） | 聊天 LLM（**可全量装入 8 GB 显存**，`-ngl 99`；16 GB 内存即可） | ~6.1 GB | **≤ 120K**（KV cache **必须** q4_0） |
@@ -297,7 +297,9 @@ huggingface-cli download TAOTAO777/ai-girlfriend-natsume llm/DeepSeek-V4-Pro-Qwe
 
 ## 本地 LLM 性能
 
-通过 llama.cpp 运行 **Qwen3.6-35B-A3B Genesis Hermes Final MTP APEX**（MoE，24.9 GB，34.66B 参数，8/256 experts），启用 MTP（Multi-Token Prediction）投机解码。
+通过 llama.cpp 运行 **Inkling-2-Mini-26B Heretic**（MoE，16.3 GB，26B 参数，128 选 8 experts，**1M** 上下文）。它取代 **Qwen3.6-35B-A3B Genesis Hermes Final MTP APEX** 成为主力聊天模型——角色不变，体积约为原来的三分之二。
+
+**Inkling-2-Mini-26B Heretic（Q4_K_M）**——Apache-2.0 基座 [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) → heretic/无审查微调 → Q4_K_M GGUF。磁盘占用 **16.3 GB**，**6 GB 显存 + 16 GB 内存**即可跑；需要带 **Inkling2** 支持的 llama.cpp（`inkling2_loop`，build **b12521+**）。仓库地址：`llm/Inkling-2-Mini-26B-Heretic-Uncensored-Turbo-Brilliance-50X-V2-AGI-NEO-Q4_K_M.gguf`。
 
 ### 各模型硬件下限——显存 **与** 内存
 
@@ -306,12 +308,12 @@ huggingface-cli download TAOTAO777/ai-girlfriend-natsume llm/DeepSeek-V4-Pro-Qwe
 | 模型 | 显存下限 | 内存下限 | 为什么要这么多内存 |
 |-|-|-|-|
 | DeepSeek-V4-Pro-Qwen3.5-9B heretic Q4_K_M（§1） | **8 GB**（全量上卡） | 16 GB | 权重全部在卡上，内存只需容纳系统 + 2 GB `--cache-ram` KV 卸载 |
-| Hermes3.6-35B-A3B Final MoE（`--cpu-moe`）（§3） | **6 GB** | **32 GB** | 24.9 GB 专家权重常驻**系统内存**；显存只放 ~3B 激活参数 + KV + MTP 草稿 |
+| Inkling-2-Mini-26B Heretic MoE（§3） | **6 GB** | **16 GB** | 16.3 GB 权重由显存与内存分担（mmap）；每 token 只激活 128 个专家中的 8 个 |
 | Qwen3.8-27B Ultimate Heretic Q4_K_M 稠密 `-ngl 99`（§2） | **24 GB**（全量上卡） | **32 GB** | 权重在卡上；内存需容纳 20 GB `--cache-ram` 前缀缓存 + 系统 |
 | Qwen3.8-27B Q4_K_M **部分卸载** `-ngl N`（已移除的 8 GB 方案） | 8 GB | 32 GB | 装不下的层留在内存，每个 token 都从内存读取 |
 | Qwen3.8-Flash-Next IQ3_S —— **Strata**，125B MoE（§5） | **8 GB 起步**（下方 131K 上下文的实测数据为 24 GB） | **64 GB** | **全部专家必须常驻系统内存**——IQ3_S 两分卷共 83.8 GB，低于 64 GB 专家被换出到 SSD，decode 直接崩塌 |
 
-> 🧮 经验法则：**稠密**模型卡在显存（内存只需覆盖 `--cache-ram` + 系统），**MoE** 模型卡在内存——不把专家丢到 SSD 上，它们就全部住在内存里。**8 GB 显存 + 16 GB 内存跑不了 35B MoE，也跑不了 125B Flash-Next**，无论每 token 激活参数多小。
+> 🧮 经验法则：**稠密**模型卡在显存（内存只需覆盖 `--cache-ram` + 系统），**MoE** 模型卡在内存——不把专家丢到 SSD 上，它们就全部住在内存里。**6 GB 显存 + 16 GB 内存现在能跑 26B Inkling MoE，但仍跑不了 125B Flash-Next**，无论每 token 激活参数多小。
 
 ### 启动命令（唯一参数源）
 
@@ -341,7 +343,7 @@ huggingface-cli download TAOTAO777/ai-girlfriend-natsume llm/DeepSeek-V4-Pro-Qwe
 
 项目根目录内置一个**固定的 Jinja 聊天模板**（[froggeric/Qwen-Fixed-Chat-Templates](https://huggingface.co/froggeric/Qwen-Fixed-Chat-Templates)，固定为 `chat_template.jinja`），用于覆盖 GGUF 内置的模板。官方 Qwen 3.5/3.6/3.8 模板包含引擎限制、Python 专属的 Jinja 逻辑以及各种回退问题，会破坏本地推理和 Agent 工作流——最显眼的是**过度思考**：官方 Qwen 3.8 模板默认硬编码 `xhigh` 推理深度，模型可能在真正回答之前就把 token 预算耗在思考上。
 
-一个文件覆盖所有 Qwen 3.5 / 3.6 / 3.8 尺寸，因此对两个本地模型均可原样使用。启动链路：`config.yaml` → `llama_chat_template: chat_template.jinja`（相对项目根目录），`llama_config.py` 将其解析为 `--chat-template-file`——无硬编码。 
+一个文件覆盖所有 Qwen 3.5 / 3.6 / 3.8 尺寸，因此对两个本地 Qwen 模型均可原样使用。⚠️ 主力模型 Inkling-2 **不适用**这套 Qwen 模板——它自带自己的 chat template，切换主力模型时请把 `llama_chat_template` 指向 Inkling 模板（或去掉覆盖）。启动链路：`config.yaml` → `llama_chat_template: chat_template.jinja`（相对项目根目录），`llama_config.py` 将其解析为 `--chat-template-file`——无硬编码。 
 
 启动配管片段（`--jinja --reasoning-preserve --chat-template-file ...`）：
 [STARTUP_CODE.md](STARTUP_CODE.md) §7。
@@ -407,7 +409,7 @@ Clone `https://github.com/Niko1221/Strata` 后，**首次**运行 `START-HERE.ba
 
 **[Silicon Rider Bench](https://github.com/kcores/silicon-rider-bench)** 是一个智能体基准测试：模拟外卖骑手在虚拟城市中工作——导航、接单、取餐、准时送达并管理电量，以模拟 24 小时一天的总利润计分。所有轮次使用相同种子（**622539**），保证可比性。
 
-**参测模型**（均为 `--seed 622539`）：
+**参测模型**（均为 `--seed 622539`；数据来自上一代 Qwen3.6-35B，保留作为 Inkling-2 替换后的对照基线）：
 - **deepseek-v4-flash (0731)**——云端、无限上下文基线。云级智能体能力（本基准中约 Claude 4.6–4.8 级别）。
 - **Hermes3.6-35B-A3B-Uncensored-Genesis-V9-MTP-APEX-Compact.gguf**（本次跑分所用版本；现行发布为 **Genesis-Final-MTP-APEX**）——RTX 5070 Laptop，8 GB 显存，32 GB DDR5 内存
 
@@ -438,7 +440,7 @@ Clone `https://github.com/Niko1221/Strata` 后，**首次**运行 `START-HERE.ba
 
 ### 长上下文稳定性
 
-Qwen3.6 MoE 使用 SSM（Gated Delta Net）混合注意力，配合 `--kv-unified`。
+上一代 Qwen3.6 MoE 使用 SSM（Gated Delta Net）混合注意力，配合 `--kv-unified`；Inkling-2 是另一套（`inkling2_loop`）架构，KV cache / `--kv-unified` 相关参数需重新验证。
 
 ⚠️ **已知限制**：不支持跨轮 prompt cache 复用（SSM 架构限制）。每次请求触发完整上下文重处理。对话越长 = 首 token 延迟越高（59k token 约 55 秒）。
 
@@ -506,7 +508,7 @@ Qwen3.6 MoE 使用 SSM（Gated Delta Net）混合注意力，配合 `--kv-unifie
 ├── shiki_daemon.py                       # Daemon (19260/19270): WebChat backend + auto-inject provider
 ├── quick_setup.ps1                       # 🛠 Interactive path config wizard
 ├── config.yaml                           # [.gitignore] Generated config (paths, ports, model profiles)
-├── download-models.ps1 / .sh             # One-click model download (12 files, ~72 GB)
+├── download-models.ps1 / .sh             # One-click model download (12 files, ~64 GB)
 ├── setup-llama.ps1 / .sh                 # Auto-detect HW + configure llama.cpp
 ├── setup-openclaw.ps1 / .sh              # One-click OpenClaw install + deploy
 ├── setup-all.ps1 / .sh                   # 🚀 All-in-One mega script
@@ -814,7 +816,7 @@ huggingface-cli login
 bash download-models.sh
 ```
 
-从 HuggingFace 下载模型集（约 72 GB：3 个 LLM + 6 个 ComfyUI + SoVITS + Live2D），含进度显示和断点续传。
+从 HuggingFace 下载模型集（约 64 GB：3 个 LLM + 6 个 ComfyUI + SoVITS + Live2D），含进度显示和断点续传。
 
 ### 2. 配置 llama.cpp
 

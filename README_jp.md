@@ -154,7 +154,7 @@ OpenClaw + QQ Bot + Telegram Bot + llama.cpp + GPT-SoVITS + ComfyUI + Sakura デ
 4つの核心能力（LLM + TTS + ComfyUI + Live2D）は現在**断絶**しています - LLM は Live2D が何をしているか知らず、ComfyUI は会話の感情を感じ取れません。Cosmos は**物理常識レイヤー**を埋めます:
 
 ```
-Qwen3.6-35B (Language Mind) ←→ Cosmos 3 Nano / Qwen-Drive-1.0 (Physical Mind)
+Inkling-2-Mini-26B (Language Mind) ←→ Cosmos 3 Nano / Qwen-Drive-1.0 (Physical Mind)
    Language + Emotion             Spatial + Scene Generation
 ```
 
@@ -162,7 +162,7 @@ Qwen3.6-35B (Language Mind) ←→ Cosmos 3 Nano / Qwen-Drive-1.0 (Physical Mind
 
 | コンポーネント | モデル | パラメータ | VRAM | システム RAM |
 |-----------|-------|--------|------|------------|
-| 🧠 言語マインド | Qwen3.6-35B-A3B (MoE) | 合計 35B / アクティブ 3B | ~6–8 GB | 32 GB（エキスパート常駐） |
+| 🧠 言語マインド | Inkling-2-Mini-26B (MoE) | 合計 26B / 128 中 8 エキスパート | ~6 GB | 16 GB |
 | 🌍 物理マインド | Cosmos 3 Nano FP8 | 15.75B | ~16 GB | 16 GB |
 
 ### ハードウェアロードマップ
@@ -244,7 +244,7 @@ Qwen3.6-35B (Language Mind) ←→ Cosmos 3 Nano / Qwen-Drive-1.0 (Physical Mind
 
 | モデル | 用途 | サイズ | コンテキスト |
 |-|-|-|-|
-| **LuffyTheFox Qwen3.6-35B-A3B Genesis Hermes Final MTP APEX** (GGUF) | チャット LLM（主力 MoE——**6 GB VRAM + 32 GB RAM**、`--cpu-moe`） | 24.9 GB | 120K |
+| **Inkling-2-Mini-26B Heretic 無検閲 Turbo Brilliance 50X V2 AGI NEO** (Q4_K_M GGUF) | チャット LLM（主力 MoE——**6 GB VRAM + 16 GB RAM**） | 16.3 GB | **1M** |
 | **Qwen3.8-27B Ultimate Heretic Uncn Turbo Brilli 50x AGI NEO MTP** (Q4_K_M GGUF) | チャット LLM（dense、ツール用 — **24 GB VRAM + 32 GB RAM**） | ~15.7 GB | 130K |
 | **Qwen3.6-27B-Fable-MTP** (Q4_K_S GGUF) | チャット LLM（dense、旧型） | 13.5 GB | 150K |
 | **DeepSeek-V4-Pro-Qwen3.5-9B heretic** (Q4_K_M GGUF、uncensored) | チャット LLM（**8 GB VRAM に完全収載**、`-ngl 99`；RAM 16 GB で可） | ~6.1 GB | **≤ 120K**（KV キャッシュは**必ず** q4_0） |
@@ -280,6 +280,9 @@ huggingface-cli download TAOTAO777/ai-girlfriend-natsume live2d-model/ --local-d
 
 # DeepSeek-V4-Pro-Qwen3.5-9B heretic Q4_K_M (mirror of our repo's llm/ folder, fits 8 GB VRAM):
 huggingface-cli download TAOTAO777/ai-girlfriend-natsume llm/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic-Q4_K_M.gguf --local-dir ./models
+
+# Inkling-2-Mini-26B heretic Q4_K_M（主力チャットモデル — 6 GB VRAM + 16 GB RAM）:
+huggingface-cli download TAOTAO777/ai-girlfriend-natsume llm/Inkling-2-Mini-26B-Heretic-Uncensored-Turbo-Brilliance-50X-V2-AGI-NEO-Q4_K_M.gguf --local-dir ./models
 ```
 
 > 🇨🇳 中国本土のユーザー: hf-mirror.com を使用 - VPN 不要:
@@ -297,7 +300,9 @@ huggingface-cli download TAOTAO777/ai-girlfriend-natsume llm/DeepSeek-V4-Pro-Qwe
 
 ## ローカル LLM 性能
 
-**Qwen3.6-35B-A3B Genesis Hermes Final MTP APEX**（MoE、24.9 GB、34.66B パラメータ、8/256 エキスパート）を llama.cpp 経由、投機的 MTP（Multi-Token Prediction）デコーディングで稼働。
+**Inkling-2-Mini-26B Heretic**（MoE、16.3 GB、26B パラメータ、128 中 8 エキスパート、**1M** コンテキスト）を llama.cpp 経由で稼働。**Qwen3.6-35B-A3B Genesis Hermes Final MTP APEX** に代わる主力チャットモデルです。
+
+**Inkling-2-Mini-26B Heretic（Q4_K_M）** — Apache-2.0 ベース [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) → heretic/無検閲ファインチューン → Q4_K_M GGUF。ディスク **16.3 GB**、**6 GB VRAM + 16 GB RAM** で動作。**Inkling2** 対応の llama.cpp（`inkling2_loop`、build **b12521+**）が必要。配布: `llm/Inkling-2-Mini-26B-Heretic-Uncensored-Turbo-Brilliance-50X-V2-AGI-NEO-Q4_K_M.gguf`。
 
 ### モデル別のハードウェア下限 — VRAM **と** システム RAM
 
@@ -306,12 +311,12 @@ huggingface-cli download TAOTAO777/ai-girlfriend-natsume llm/DeepSeek-V4-Pro-Qwe
 | モデル | VRAM 下限 | システム RAM 下限 | なぜその RAM が必要か |
 |-|-|-|-|
 | DeepSeek-V4-Pro-Qwen3.5-9B heretic Q4_K_M（§1） | **8 GB**（全量 GPU） | 16 GB | 重みはすべて GPU 側。RAM は OS + 2 GB の `--cache-ram` KV スピルのみ |
-| Hermes3.6-35B-A3B Final MoE（`--cpu-moe`）（§3） | **6 GB** | **32 GB** | 24.9 GB のエキスパート重みが**システム RAM に常駐**。VRAM は ~3B アクティブ部 + KV + MTP ドラフトだけ |
+| Inkling-2-Mini-26B Heretic MoE（§3） | **6 GB** | **16 GB** | 16.3 GB の重みを VRAM とシステム RAM で分担（mmap）。トークンごとに 128 中 8 エキスパートのみ稼働 |
 | Qwen3.8-27B Ultimate Heretic Q4_K_M dense `-ngl 99`（§2） | **24 GB**（全量 GPU） | **32 GB** | 重みは GPU 側。RAM は 20 GB の `--cache-ram` プレフィックスキャッシュ + OS |
 | Qwen3.8-27B Q4_K_M **部分オフロード** `-ngl N`（削除済みの 8 GB 方式） | 8 GB | 32 GB | 収まらなかった層は RAM に残り、トークンごとに RAM から読み出し |
 | Qwen3.8-Flash-Next IQ3_S —— **Strata**、125B MoE（§5） | **8 GB スタート**（下記の 131K 実測値は 24 GB） | **64 GB** | **全エキスパートをシステム RAM に常駐**させる必要がある——IQ3_S は 2 ボリュームで計 83.8 GB。64 GB 未満ではエキスパートが SSD に逃げ、decode が崩壊 |
 
-> 🧮 経験則：**dense** モデルは VRAM 律速（RAM は `--cache-ram` + OS 分だけ）、**MoE** モデルは RAM 律速——SSD に置かないエキスパートは全部 RAM に住む。**8 GB VRAM + 16 GB RAM では 35B MoE も 125B Flash-Next も動かない**（アクティブパラメータがどんなに小さくても）。
+> 🧮 経験則：**dense** モデルは VRAM 律速（RAM は `--cache-ram` + OS 分だけ）、**MoE** モデルは RAM 律速——SSD に置かないエキスパートは全部 RAM に住む。**6 GB VRAM + 16 GB RAM でも 26B Inkling MoE は動くが、125B Flash-Next は動かない**（アクティブパラメータがどんなに小さくても）。
 
 ### 起動コマンド（唯一の真実のソース）
 
@@ -343,7 +348,7 @@ huggingface-cli download TAOTAO777/ai-girlfriend-natsume llm/DeepSeek-V4-Pro-Qwe
 
 プロジェクトルートには**修正済み Jinja チャットテンプレート**（[froggeric/Qwen-Fixed-Chat-Templates](https://huggingface.co/froggeric/Qwen-Fixed-Chat-Templates)、`chat_template.jinja` として固定）が同梱されており、GGUF に焼き込まれたテンプレートを上書きします。公式 Qwen 3.5/3.6/3.8 テンプレートにはエンジン制限、Python 固有の Jinja ロジック、ローカル推論とエージェントワークフローを壊す後退が含まれています - 最も目に見えるのは**過剰思考**: 公式 Qwen 3.8 テンプレートは `xhigh` 推論深度をデフォルトでハードコードしており、モデルが回答する前に思考だけでトークン予算を使い尽すことがあります。
 
-1つのファイルで Qwen 3.5 / 3.6 / 3.8 の全サイズをカバーするため、両ローカルモデルで無修正で使用可能。起動配管: `config.yaml` → `llama_chat_template: chat_template.jinja`（プロジェクトルートからの相対）、`llama_config.py` が `--chat-template-file` へ解決 - ハードコードなし。 
+1つのファイルで Qwen 3.5 / 3.6 / 3.8 の全サイズをカバーするため、両ローカル Qwen モデルで無修正で使用可能。⚠️ 主力の Inkling-2 はこの Qwen テンプレート**非対応** — 独自の chat template を持つため、主力モデル切替時は `llama_chat_template` を Inkling 用テンプレートへ向ける（または上書きを外す）こと。起動配管: `config.yaml` → `llama_chat_template: chat_template.jinja`（プロジェクトルートからの相対）、`llama_config.py` が `--chat-template-file` へ解決 - ハードコードなし。 
 
 起動スニペット（`--jinja --reasoning-preserve --chat-template-file ...`）:
 [STARTUP_CODE.md](STARTUP_CODE.md) §7。
@@ -410,7 +415,7 @@ llama チューニングの詳細は [LLAMA_TUNING.md](LLAMA_TUNING.md) を参�
 
 **[Silicon Rider Bench](https://github.com/kcores/silicon-rider-bench)** は仮想都市でフードデリバリーライダーをシミュレートするエージェントベンチマーク: ナビゲーション、受注、商品受け取り、時間内配達、バッテリー管理 - シミュレーション上の 24 ゲーム日間の総利益でスコア化。全ランで同一 seed（**622539**）を使い、公平な比較を確保。
 
-**テスト対象モデル**（すべて `--seed 622539`）:
+**テスト対象モデル**（すべて `--seed 622539`。数値は前世代 Qwen3.6-35B での計測で、Inkling-2 置換後の比較基準として保持）:
 - **deepseek-v4-flash (0731)** - リモート、無制限コンテキストの基準。クラウド級のエージェント能力（このベンチマークでは Claude 4.6–4.8 級）。
 - **Hermes3.6-35B-A3B-Uncensored-Genesis-V9-MTP-APEX-Compact.gguf**（このベンチを実行したビルド。現行ラインナップは **Genesis-Final-MTP-APEX**） - RTX 5070 Laptop、8 GB VRAM、32 GB DDR5 RAM
 
@@ -441,7 +446,7 @@ llama チューニングの詳細は [LLAMA_TUNING.md](LLAMA_TUNING.md) を参�
 
 ### 長文コンテキスト安定性
 
-Qwen3.6 MoE は SSM（Gated Delta Net）ハイブリッドアテンションを `--kv-unified` と組で使用。
+前世代の Qwen3.6 MoE は SSM（Gated Delta Net）ハイブリッドアテンションを `--kv-unified` と組で使用。Inkling-2 は別アーキテクチャ（`inkling2_loop`）のため、KV キャッシュ関連フラグは再検証が必要。
 
 ⚠️ **既知の制約**: ターン跨ぎのプロンプトキャッシュ再利用は非対応（SSM アーキテクチャの制約）。各リクエストはコンテキスト全体の再処理を引き起こします。長い会話 = 高い first-token latency（59k トークンで ~55s）。
 
@@ -509,7 +514,7 @@ Qwen3.6 MoE は SSM（Gated Delta Net）ハイブリッドアテンションを 
 ├── shiki_daemon.py                       # Daemon (19260/19270): WebChat backend + auto-inject provider
 ├── quick_setup.ps1                       # 🛠 Interactive path config wizard
 ├── config.yaml                           # [.gitignore] Generated config (paths, ports, model profiles)
-├── download-models.ps1 / .sh             # One-click model download (12 files, ~72 GB)
+├── download-models.ps1 / .sh             # One-click model download (12 files, ~64 GB)
 ├── setup-llama.ps1 / .sh                 # Auto-detect HW + configure llama.cpp
 ├── setup-openclaw.ps1 / .sh              # One-click OpenClaw install + deploy
 ├── setup-all.ps1 / .sh                   # 🚀 All-in-One mega script
@@ -817,7 +822,7 @@ huggingface-cli login
 bash download-models.sh
 ```
 
-HuggingFace からモデル一式（~72 GB: LLM x3 + ComfyUI x6 + SoVITS + Live2D）を進捗報告 & 中断再開対応でダウンロード。
+HuggingFace からモデル一式（~64 GB: LLM x3 + ComfyUI x6 + SoVITS + Live2D）を進捗報告 & 中断再開対応でダウンロード。
 
 ### 2. llama.cpp のセットアップ
 
@@ -863,7 +868,7 @@ powershell -File start.ps1
 
 起動シーケンス:
 ```
-[1/8] llama-server        (9931, Qwen3.6-35B-A3B-MTP, --no-mmap, --spec-type draft-mtp)
+[1/8] llama-server        (9931, Inkling-2-Mini-26B Q4_K_M, MTP)
 [2/8] Embedding Server    (9999, all-MiniLM + BGE dual models, CPU, ~100MB RAM)
 [3/8] VRAM Tier Detection (auto-selects whether TTS/ComfyUI stops llama)
 [4/8] Headroom Proxy      (19251, mem0 memory injection + SmartCrusher compression + cloud routing)
@@ -916,7 +921,7 @@ schtasks /create /tn "cleanup-orphans" `
 
 | コンポーネント | 説明 |
 |-|-|
-| `llama-server :9931` | Qwen3.6-35B-A3B-MTP MoE |
+| `llama-server :9931` | Inkling-2-Mini-26B MoE（Q4_K_M） |
 | `strata :8080` | Qwen3.8-Flash-Next 125B MoE（Strata エンジン、llama.cpp ではない） |
 | `headroom proxy :19251` | mem0 メモリ注入 + SmartCrusher 圧縮 + モデルルーティング |
 | メインセッション | AGENTS.md 駆動のロールプレイ |
